@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Almarai Valuation Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#0e2433;--mute:#566b79;--line:#d5dee5;--teal:#138a8a;--amber:#c98512;--red:#c0392b;--green:#1f8a4c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b161d;--card:#12232d;--ink:#e8f1f5;--mute:#96aab6;--line:#25404d;--teal:#4cc3c3;--amber:#f0b04a;--red:#ff7b6b;--green:#5fd18c}}
+:root[data-theme="dark"]{--bg:#0b161d;--card:#12232d;--ink:#e8f1f5;--mute:#96aab6;--line:#25404d;--teal:#4cc3c3;--amber:#f0b04a;--red:#ff7b6b;--green:#5fd18c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 56px}
+h1,h2,.big{font-family:Georgia,'Times New Roman',serif;font-weight:700}
+h1{font-size:clamp(26px,5vw,38px);margin:0}
+.sub{color:var(--mute);margin:4px 0 22px}
+h2{font-size:19px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.verdict{display:grid;grid-template-columns:1.1fr 2fr;gap:18px;align-items:center}
+.sell{font-size:clamp(34px,8vw,52px);color:var(--red);line-height:1;margin:0 0 6px}
+.muted{color:var(--mute)}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.mini div{border-top:1px solid var(--line);padding-top:6px}
+.mini b{display:block;font-size:18px}
+.ladder{position:relative;height:120px;margin:8px 8px 0}
+.track{position:absolute;left:0;right:0;top:56px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));opacity:.85}
+.pin{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:12px;line-height:1.25;white-space:nowrap}
+.pin b{display:block;font-size:15px}
+.pin i{display:block;width:2px;height:30px;background:var(--ink);margin:2px auto 0}
+.pin.low{top:76px}.pin.low i{height:14px;margin:0 auto 2px;order:-1}
+.pin.low{display:flex;flex-direction:column}
+.mk{color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi b{display:block;font-family:Georgia,serif;font-size:21px}
+.kpi span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ch{position:relative;height:250px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:9px 6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sc{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;align-items:center}
+.pr{font-size:clamp(34px,7vw,46px);line-height:1}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:13px;color:#fff}
+.drv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0 0}
+.drv div{background:var(--bg);border-radius:6px;padding:7px 9px;font-size:13px}
+.drv b{display:block;font-size:15px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:380px;text-align:center}
+th,td{border:1px solid var(--line);padding:9px 8px;font-variant-numeric:tabular-nums}
+th{background:var(--bg)}
+td.base{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cols p{margin:0 0 9px;font-size:14px}
+.cols b{display:block}
+.note{font-size:13px;color:var(--mute)}
+@media (max-width:760px){.verdict,.sc,.grid,.cols{grid-template-columns:1fr}.ch{height:230px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Almarai: valuation dashboard</h1>
+<p class="sub">Tadawul: 2280. FY2022A to FY2030F. Prepared April 2026 from the DCF model.</p>
+
+<section class="card verdict">
+<div>
+<p class="sell big">SELL</p>
+<p class="muted" style="margin:0">Overvalued by about 50% against the base-case DCF.</p>
+<div class="mini">
+<div><span class="muted">Market price</span><b>41.38 SAR</b></div>
+<div><span class="muted">DCF fair value</span><b>20.65 SAR</b></div>
+<div><span class="muted">WACC</span><b>7.51%</b></div>
+<div><span class="muted">Terminal growth</span><b>3.0%</b></div>
+</div>
+</div>
+<div>
+<h2>Where the market price sits</h2>
+<div class="ladder" role="img" aria-label="Price scale from worst case 4.25 SAR to best case 59.37 SAR, base DCF 20.65 SAR, market 41.38 SAR">
+<div class="track"></div>
+<div class="pin low" style="left:6.5%"><i></i><b>4.25</b>Worst case</div>
+<div class="pin low" style="left:31.8%"><i></i><b>20.65</b>Base DCF</div>
+<div class="pin mk" style="left:63.7%"><b>41.38</b>Market<i style="background:var(--amber)"></i></div>
+<div class="pin low" style="left:91.3%"><i></i><b>59.37</b>Best case</div>
+</div>
+<p class="note" style="margin:6px 0 0">Scale: 0 to 65 SAR per share. The market price is above the base case and below only the best case.</p>
+</div>
+</section>
+
+<div class="kpis">
+<div class="kpi"><b>5.86%</b><span>Revenue CAGR, 2024A to 2030F</span></div>
+<div class="kpi"><b>6.02%</b><span>Net income CAGR, 2024A to 2030F</span></div>
+<div class="kpi"><b>28.1% to 23.1%</b><span>EBITDA margin, 2024A to 2030F</span></div>
+<div class="kpi"><b>1.50x to 1.89x</b><span>Current ratio</span></div>
+<div class="kpi"><b>16.5%</b><span>Capex as share of revenue</span></div>
+</div>
+
+<section class="card">
+<h2>Scenario analysis</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="sc">
+<div>
+<p class="pr big" id="sp"></p>
+<p style="margin:8px 0"><span class="chip" id="sv"></span> <span id="su" class="muted"></span></p>
+<div class="drv" id="sd"></div>
+</div>
+<div class="ch"><canvas id="cS"></canvas></div>
+</div>
+<p class="note" id="sn" style="margin:10px 0 0"></p>
+</section>
+
+<div class="grid">
+<section class="card"><h2>Revenue and net income</h2><div class="ch"><canvas id="c1"></canvas></div></section>
+<section class="card"><h2>Margins</h2><div class="ch"><canvas id="c2"></canvas></div></section>
+<section class="card"><h2>Return on equity and assets</h2><div class="ch"><canvas id="c3"></canvas></div></section>
+<section class="card"><h2>Interest coverage and leverage</h2><div class="ch"><canvas id="c4"></canvas></div></section>
+</div>
+
+<div class="grid">
+<section class="card"><h2>From enterprise value to share price</h2><div class="ch"><canvas id="c5"></canvas></div>
+<p class="note" style="margin:8px 0 0">SAR billions. Equity value of 20.65 bn over 1 bn shares gives 20.65 SAR.</p></section>
+<section class="card"><h2>Implied share price (SAR)</h2>
+<div class="wrap"><table id="sens"></table></div>
+<p class="note" style="margin:8px 0 0">Rows are WACC, columns are terminal growth. The outlined cell is the base case. Every cell is below the 41.38 SAR market price.</p></section>
+</div>
+
+<section class="card">
+<div class="cols">
+<div><h2>Why sell</h2>
+<p><b>Large gap to market</b>DCF gives 20.65 SAR against 41.38 SAR, a 50.1% downside.</p>
+<p><b>Flat margins</b>Forecast margins stay at 2024A levels, so there is no catalyst for a higher multiple.</p>
+<p><b>Heavy capex</b>Capex stays near 16.5% of revenue, which holds back free cash flow.</p>
+<p><b>Wide sensitivity</b>Fair value ranges from 12.11 to 35.05 SAR across the table.</p></div>
+<div><h2>Risks to the call</h2>
+<p><b>Margin surprise</b>An EBIT margin above 14% points toward the best case (59.37 SAR).</p>
+<p><b>Lower WACC</b>Falling Saudi yields or beta would lift fair value.</p>
+<p><b>Faster growth</b>Premium dairy, infant nutrition or expansion could push terminal growth above 3%.</p>
+<p><b>Policy support</b>Food-security status may attract Vision 2030 support or investor interest.</p></div>
+<div><h2>Action plan</h2>
+<p><b>Existing holders</b>Trim or exit positions above 35 SAR.</p>
+<p><b>New investors</b>Avoid at current levels. Re-evaluate below 25 SAR.</p>
+<p><b>Buy trigger</b>Price near 22 SAR, or EBIT margin above 14% for two consecutive quarters.</p>
+<p><b>Track</b>Revenue growth vs 5.86%, EBIT margin vs 13.4%, capex vs 16.5%, free cash flow, debt to capital.</p></div>
+</div>
+</section>
+<p class="note">Source: group financial modelling project (Financial Modelling &amp; Forecasting course). Base case uses the full DCF. The scenario tab uses a simplified three-case DCF, so its base case (24.36 SAR) differs slightly from the full model (20.65 SAR).</p>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const Y8=['2022A','2023A','2024A','2026F','2027F','2028F','2029F','2030F'];
+const Y7=['2022A','2023A','2024A','2026F','2027F','2028F','2030F'];
+const S={
+ Worst:{p:4.25,u:-89.7,v:'SELL',d:[['Revenue growth','4.0%'],['EBIT margin','12.0%'],['Capex / revenue','19.0%'],['WACC','8.0%'],['Terminal g','2.5%']],f:[1.14,1.07,0.99,0.92,0.84],ev:14.64},
+ Base:{p:24.36,u:-41.1,v:'SELL',d:[['Revenue growth','5.86%'],['EBIT margin','13.36%'],['Capex / revenue','16.5%'],['WACC','7.51%'],['Terminal g','3.0%']],f:[1.96,1.90,1.84,1.78,1.72],ev:34.74},
+ Best:{p:59.37,u:43.5,v:'BUY',d:[['Revenue growth','7.5%'],['EBIT margin','14.5%'],['Capex / revenue','14.0%'],['WACC','7.0%'],['Terminal g','3.5%']],f:[2.80,2.79,2.78,2.78,2.77],ev:69.76}
+};
+let cur='Base',charts={},sc=null;
+const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function tabs(){
+ const t=$('tabs');t.innerHTML='';
+ Object.keys(S).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('role','tab');b.setAttribute('aria-selected',k===cur);b.onclick=()=>{cur=k;tabs();scen()};t.appendChild(b)});
+}
+function scen(){
+ const s=S[cur],col=s.v==='BUY'?v('--green'):v('--red');
+ $('sp').textContent=s.p.toFixed(2)+' SAR';
+ $('sv').textContent=(s.v==='BUY'?'Undervalued: BUY':'Overvalued: SELL');$('sv').style.background=col;
+ $('su').textContent=(s.u>0?'+':'')+s.u.toFixed(1)+'% vs 41.38 SAR';
+ $('sd').innerHTML=s.d.map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('');
+ $('sn').textContent='Enterprise value: '+s.ev.toFixed(2)+' bn SAR. Total debt 10.94 bn and cash 0.55 bn are the same in every case.';
+ if(sc){sc.data.datasets[0].data=s.f;sc.data.datasets[0].backgroundColor=col;sc.update()}
+}
+function build(){
+ Object.values(charts).forEach(c=>c.destroy());if(sc)sc.destroy();
+ const ink=v('--mute'),line=v('--line'),teal=v('--teal'),amber=v('--amber'),red=v('--red'),navy=v('--ink');
+ Chart.defaults.color=ink;Chart.defaults.font.family='system-ui,sans-serif';
+ const ax=(t,o)=>Object.assign({grid:{color:line},border:{display:false},title:{display:!!t,text:t}},o||{});
+ const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}};
+ const mk=(id,cfg)=>new Chart($(id),cfg);
+ charts.a=mk('c1',{data:{labels:Y8,datasets:[
+  {type:'bar',label:'Revenue (SAR bn)',data:[18.72,19.58,20.98,23.51,24.89,26.35,27.90,29.53],backgroundColor:teal,yAxisID:'y'},
+  {type:'line',label:'Net income (SAR bn)',data:[1.78,2.05,2.31,2.52,2.69,2.88,3.08,3.29],borderColor:amber,backgroundColor:amber,yAxisID:'y1',tension:.3}]},
+  options:{...base,scales:{x:ax(),y:ax('Revenue'),y1:ax('Net income',{position:'right',grid:{drawOnChartArea:false}})}}});
+ const pct=a=>a.map(x=>+(x*100).toFixed(2));
+ charts.b=mk('c2',{type:'line',data:{labels:Y7,datasets:[
+  {label:'Gross',data:pct([.3004,.3091,.3176,.3091,.3091,.3091,.3091]),borderColor:teal,backgroundColor:teal},
+  {label:'EBITDA',data:pct([.2797,.2808,.2814,.2565,.2497,.2433,.2314]),borderColor:red,backgroundColor:red},
+  {label:'Operating',data:pct([.1216,.1376,.1428,.1336,.1336,.1336,.1336]),borderColor:amber,backgroundColor:amber},
+  {label:'Net',data:pct([.0950,.1048,.1103,.1070,.1082,.1093,.1113]),borderColor:navy,backgroundColor:navy}]},
+  options:{...base,scales:{x:ax(),y:ax('% of revenue')}}});
+ charts.c=mk('c3',{type:'line',data:{labels:Y7,datasets:[
+  {label:'ROE %',data:pct([.1067,.1153,.1231,.1254,.1257,.1258,.1259]),borderColor:teal,backgroundColor:teal},
+  {label:'ROA %',data:pct([.0554,.0567,.0651,.0602,.0608,.0614,.0624]),borderColor:amber,backgroundColor:amber}]},
+  options:{...base,scales:{x:ax(),y:ax('%',{min:4})}}});
+ charts.d=mk('c4',{data:{labels:Y7,datasets:[
+  {type:'bar',label:'Interest coverage (x)',data:[5.32,5.11,5.65,6.34,6.72,7.11,7.97],backgroundColor:teal,yAxisID:'y'},
+  {type:'line',label:'Debt / total capital %',data:pct([.3708,.3641,.3679,.3477,.3476,.3473,.3465]),borderColor:amber,backgroundColor:amber,yAxisID:'y1',tension:.3}]},
+  options:{...base,scales:{x:ax(),y:ax('x'),y1:ax('%',{position:'right',min:30,max:40,grid:{drawOnChartArea:false}})}}});
+ charts.e=mk('c5',{type:'bar',data:{labels:['PV of cash flows','PV of terminal value','Enterprise value','Debt','Cash','Equity value'],datasets:[{data:[[0,6.68],[6.68,31.03],[0,31.03],[20.09,31.03],[20.09,20.64],[0,20.65]],backgroundColor:[teal,teal,navy,red,teal,amber]}]},
+  options:{...base,plugins:{legend:{display:false}},scales:{x:ax(null,{ticks:{maxRotation:0,autoSkip:false,font:{size:10}}}),y:ax()}}});
+ sc=mk('cS',{type:'bar',data:{labels:['2026F','2027F','2028F','2029F','2030F'],datasets:[{label:'Unlevered free cash flow (SAR bn)',data:S[cur].f,backgroundColor:red}]},
+  options:{...base,scales:{x:ax(),y:ax('SAR bn',{min:0,max:3.2})}}});
+ scen();
+}
+const W=[6.5,7.0,7.5,8.0,8.5],G=[2.0,2.5,3.0,3.5];
+const T=[[21.82,25.13,29.38,35.05],[18.67,21.26,24.51,28.68],[16.09,18.17,20.72,23.91],[13.93,15.64,17.69,20.19],[12.11,13.53,15.20,17.21]];
+$('sens').innerHTML='<tr><th>WACC \\ g</th>'+G.map(g=>'<th>'+g.toFixed(1)+'%</th>').join('')+'</tr>'+T.map((r,i)=>'<tr><th>'+W[i].toFixed(1)+'%</th>'+r.map((x,j)=>'<td'+(i===2&&j===2?' class="base"':'')+' style="background:color-mix(in srgb,var(--teal) '+Math.round((x-12)/23*45+5)+'%,transparent)">'+x.toFixed(2)+'</td>').join('')+'</tr>').join('');
+tabs();build();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{build()});
+</script>
+</body>
+</html>
